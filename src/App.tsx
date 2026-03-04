@@ -88,7 +88,7 @@ export default function App() {
     try {
       const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
       const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-lite-preview",
+        model: "gemini-2.0-flash-lite",
         contents: [
           {
             parts: [
@@ -168,8 +168,10 @@ export default function App() {
           'kor+eng',
           { logger: (m) => { if (m.status === 'recognizing text') setProgress(Math.round(m.progress * 100)); } }
         );
-        const kcRegex = /[A-Z0-9]{4,10}-[A-Z0-9]{4,6}/gi;
-        const modelRegex = /[A-Z0-9]{6,20}/gi; 
+        // KC 인증번호: 하이픈 포함 패턴 (예: CB015R0771-1006A)
+        const kcRegex = /[A-Z]{2,4}[0-9]{3,8}[A-Z0-9]*-[A-Z0-9]{4,10}/gi;
+        // 모델명: 영문자와 숫자 혼합 8자 이상 (순수 숫자만인 날짜/바코드 제외)
+        const modelRegex = /(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*[0-9])[A-Z0-9]{8,20}/gi;
         const matches = [...(text.match(kcRegex) || []), ...(text.match(modelRegex) || [])];
         codesToSearch = Array.from(new Set(matches.map(c => c.toUpperCase().trim())));
         setExtractedCodes(codesToSearch);
@@ -257,6 +259,7 @@ export default function App() {
         setCandidates(processedResults);
       }
       
+      setProgress(100);
       setStatus('success');
 
     } catch (err: any) {
@@ -281,7 +284,7 @@ export default function App() {
   const getSafeValue = (json: any, keys: string[]) => {
     if (!json) return '정보 없음';
     for (const key of keys) {
-      if (json[key]) return json[key];
+      if (json[key] != null && json[key] !== '') return String(json[key]);
     }
     return '정보 없음';
   };
@@ -495,7 +498,7 @@ export default function App() {
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
               <h2 className="text-lg font-bold flex items-center gap-2"><Sparkles className="w-5 h-5 text-emerald-500" /> AI 시스템 정보</h2>
               <div className="space-y-3 text-sm text-gray-600">
-                <p><strong>모델:</strong> Gemini 3.1 Flash (Lite)</p>
+                <p><strong>모델:</strong> Gemini 2.0 Flash Lite</p>
                 <p><strong>API Key:</strong> AI Studio 환경에서 자동 관리됩니다.</p>
                 <p><strong>기능:</strong> 이미지 인식, 오타 보정, 제품 정보 자동 추출</p>
                 <div className="bg-emerald-50 p-4 rounded-xl text-emerald-800 text-xs">
