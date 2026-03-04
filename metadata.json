@@ -1,0 +1,7 @@
+{
+  "name": "안전제품 스캐너 (KC SafeCheck)",
+  "description": "스마트폰 카메라로 제품 라벨을 스캔하여 KC인증 및 리콜 여부를 확인하는 소비자용 앱입니다.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
